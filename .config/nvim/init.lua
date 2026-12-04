@@ -243,6 +243,7 @@ vim.keymap.set('n', "<leader>c", code_action, { desc = "Code actions" })
 -- Misc
 vim.keymap.set('n', "<leader>e", exec_file, { desc = "Execute file" })
 vim.keymap.set('n', "<leader>l", lazygit, { desc = "Open LazyGit" })
+vim.keymap.set('n', "<leader>b", require("git_blame").blame, { desc = "Git blame current line" })
 
 -- Plugins
 vim.keymap.set('n', "<leader>i", vim.show_pos, { desc = "Inspect with treesitter" })

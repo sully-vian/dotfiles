@@ -1,0 +1,31 @@
+#!/usr/bin/env sh
+set -euo pipefail
+
+# Prints a markdown hover for the `git blame` of one line, for nvim's
+# floating preview.
+#
+# usage: git-blame DIR LINE FILE < buffer_contents
+#
+#   # cafebabe
+#   _user-example_ <user@example.com>
+#   67 days ago
+#   Initial commit
+#
+# A line that isn't committed yet prints "_Not committed yet_".
+
+dir=$1  # directory to run git in (the file's directory)
+line=$2 # line number to blame
+file=$3 # path of the file
+# stdin: current buffer contents, so unsaved edits are blamed correctly
+
+blame="$(git -C "$dir" blame --porcelain --contents - -L "$line,+1" -- "$file")"
+
+# hash is first word on first line
+hash=$(printf "%s" "$blame" | head -n1 | cut -d' ' -f1)
+
+if [ "$hash" = 0000000000000000000000000000000000000000 ]; then
+    printf "_Not committed yet_"
+    exit
+fi
+
+git -C "$dir" log -1 --format='# %h%n_%an_ <%ae>%n%ar%n%s' "$hash"

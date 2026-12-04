@@ -225,6 +225,7 @@ vim.keymap.set('n', "<leader>t", terminal, { desc = "Open terminal" })
 vim.keymap.set('t', "<Esc><Esc>", [[<C-\><C-n>]], { desc = "Exit terminal mode" })
 vim.keymap.set({ 'n', 'v' }, "<leader>n", ":Norm ", { desc = "Norm" })
 vim.keymap.set('n', "<leader>m", vim.cmd.messages, { desc = "Show messages" })
+vim.keymap.set('n', "<leader>o", "g<", { desc = "Show output" })
 vim.keymap.set('n', "<leader>M", vim.cmd.Man, { desc = "Show Manpage" })
 vim.keymap.set('n', "<leader><cr>", function()
     vim.cmd.vnew()
@@ -325,7 +326,7 @@ require("hardtime").setup({
     callback = function(text)
         text = string.gsub(text, "! ", "!\n")
         local _, win = vim.lsp.util.open_floating_preview({ text }, "plaintext",
-            { close_events = { "CursorMoved", "InsertLeave" } })
+            { close_events = { "CursorMoved", "InsertEnter", "InsertLeave" } })
         vim.wo[win].winhighlight = "Normal:ErrorMsg"
     end
 })

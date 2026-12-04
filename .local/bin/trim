@@ -1,0 +1,11 @@
+#!/usr/bin/env perl
+use strict;
+use warnings;
+
+# trim: strip leading and trailing whitespace from stdin
+
+local $/;
+my $s = <STDIN>;
+$s =~ s/^\s+//; # remove leading whitespace
+$s =~ s/\s+$//; # remove trailing whitespace
+print "$s";

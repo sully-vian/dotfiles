@@ -39,6 +39,8 @@ export PATH="$HOME/.cargo/bin:$PATH"
 
 # Claude Code
 export CLAUDE_CONFIG_DIR="$XDG_CONFIG_HOME/claude"
+export CLAUDE_CODE_TMPDIR="$XDG_STATE_HOME/claude"
+export CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1
 
 alias startx="startx -- -configdir \$XDG_CONFIG_HOME/xorg"
 

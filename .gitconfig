@@ -21,6 +21,8 @@
 	line-numbers = true
 	paging = never
     syntax-theme = bat
+    minus-style = syntax auto
+    minus-emph-style = syntax auto
 [fetch]
 	prune = true
 [include]

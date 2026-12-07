@@ -24,10 +24,6 @@
       "rev": "bd372e3a2b146aca92fb89ed2be78d4ff141fee1",
       "src": "https://github.com/nvim-mini/mini.pick"
     },
-    "neocodeium": {
-      "rev": "ab8a3da3a66d299ad5422b76ce5ee21b68719296",
-      "src": "https://github.com/monkoose/neocodeium"
-    },
     "nvim-jdtls": {
       "rev": "6e9d953f0b82bccdb834cfde0e893f3119c22592",
       "src": "https://codeberg.org/mfussenegger/nvim-jdtls"

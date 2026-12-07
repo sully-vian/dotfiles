@@ -7,6 +7,9 @@ local M = {}
 
 local hex_ns = vim.api.nvim_create_namespace("hex_colors")
 
+-- Highlight groups already defined, cleared on `ColorScheme` (which wipes them)
+local defined = {}
+
 -- Calculate relative luminance to ensure text remains readable over the colored background
 local function get_fg_contrast(hex)
     local r = tonumber(hex:sub(2, 3), 16)
@@ -14,6 +17,15 @@ local function get_fg_contrast(hex)
     local b = tonumber(hex:sub(6, 7), 16)
     local luminance = 0.299 * r + 0.587 * g + 0.114 * b
     return luminance > 128 and "#000000" or "#ffffff"
+end
+
+local function get_hl_group(hex)
+    local name = "HexColor_" .. hex:sub(2):lower()
+    if not defined[name] then
+        vim.api.nvim_set_hl(0, name, { bg = hex, fg = get_fg_contrast(hex) })
+        defined[name] = true
+    end
+    return name
 end
 
 -- Called for each line being redrawn: place ephemeral extmarks (valid for this redraw only)
@@ -27,14 +39,9 @@ local function on_line(_, _, buf, row)
         local s, e, hex = line:find("(#%x%x%x%x%x%x)", start_idx)
         if not s then break end
 
-        local hl_group = "HexColor_" .. hex:sub(2)
-
-        -- Generate the highlight group with the background color
-        vim.api.nvim_set_hl(0, hl_group, { bg = hex, fg = get_fg_contrast(hex) })
-
         vim.api.nvim_buf_set_extmark(buf, hex_ns, row, s - 1, {
             end_col = e,
-            hl_group = hl_group,
+            hl_group = get_hl_group(hex),
             ephemeral = true,
         })
 
@@ -46,6 +53,11 @@ function M.setup()
     vim.api.nvim_set_decoration_provider(hex_ns, {
         on_win = function() return true end,
         on_line = on_line,
+    })
+
+    vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("HexColors", { clear = true }),
+        callback = function() defined = {} end,
     })
 end
 

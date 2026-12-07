@@ -1,5 +1,7 @@
 -- Highlights `#rrggbb` hex color codes in every buffer with their own color as
--- background (black or white text for readability), updated as you type.
+-- background (black or white text for readability). Uses a decoration provider
+-- so only the lines being drawn are scanned: cost scales with the window size,
+-- not the buffer size, and it stays in sync while typing and scrolling.
 
 local M = {}
 
@@ -14,44 +16,36 @@ local function get_fg_contrast(hex)
     return luminance > 128 and "#000000" or "#ffffff"
 end
 
-local function highlight_hex_colors(buf)
-    buf = buf or vim.api.nvim_get_current_buf()
+-- Called for each line being redrawn: place ephemeral extmarks (valid for this redraw only)
+local function on_line(_, _, buf, row)
+    local line = vim.api.nvim_buf_get_lines(buf, row, row + 1, false)[1]
+    if not line or not line:find("#", 1, true) then return end
 
-    -- Clear existing highlights in our namespace before re-evaluating
-    vim.api.nvim_buf_clear_namespace(buf, hex_ns, 0, -1)
+    local start_idx = 1
+    while true do
+        -- Lua pattern to match '#' strictly followed by 6 hex characters
+        local s, e, hex = line:find("(#%x%x%x%x%x%x)", start_idx)
+        if not s then break end
 
-    local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-    for i, line in ipairs(lines) do
-        local start_idx = 1
-        while true do
-            -- Lua pattern to match '#' strictly followed by 6 hex characters
-            local s, e, hex = line:find("(#[%x][%x][%x][%x][%x][%x])", start_idx)
-            if not s then break end
+        local hl_group = "HexColor_" .. hex:sub(2)
 
-            local hl_group = "HexColor_" .. hex:sub(2)
+        -- Generate the highlight group with the background color
+        vim.api.nvim_set_hl(0, hl_group, { bg = hex, fg = get_fg_contrast(hex) })
 
-            -- Generate the highlight group with the background color
-            vim.api.nvim_set_hl(0, hl_group, { bg = hex, fg = get_fg_contrast(hex) })
+        vim.api.nvim_buf_set_extmark(buf, hex_ns, row, s - 1, {
+            end_col = e,
+            hl_group = hl_group,
+            ephemeral = true,
+        })
 
-            -- Place an extmark over the exact string coordinates
-            vim.api.nvim_buf_set_extmark(buf, hex_ns, i - 1, s - 1, {
-                end_col = e,
-                hl_group = hl_group,
-            })
-
-            start_idx = e + 1
-        end
+        start_idx = e + 1
     end
 end
 
 function M.setup()
-    local group = vim.api.nvim_create_augroup("HexColors", { clear = true })
-    -- Bind the function to buffer events so it updates as you type
-    vim.api.nvim_create_autocmd({ "BufEnter", "TextChanged", "TextChangedI" }, {
-        group = group,
-        callback = function(args)
-            highlight_hex_colors(args.buf)
-        end,
+    vim.api.nvim_set_decoration_provider(hex_ns, {
+        on_win = function() return true end,
+        on_line = on_line,
     })
 end
 

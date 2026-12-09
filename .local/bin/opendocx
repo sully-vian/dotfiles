@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+set -euo pipefail
+
+# Opens a .docx as PDF, converted once by docx2pdf and cached in /tmp by content hash.
+
+if [ $# -ne 1 ]; then
+    printf "usage: %s file.docx\n" "$0" >&2
+    exit 2
+fi
+
+FILEPATH=$(realpath "$1")
+FILENAME=$(remext "$(basename "$FILEPATH")")
+
+hash=$(sha256sum "$FILEPATH" | cut -c-16)
+out=/tmp/$FILENAME-$hash.pdf
+
+if [ ! -f "$out" ]; then # create pdf if not cached
+    printf "Converting to PDF ...\n" >&2
+    docx2pdf "$FILEPATH" "$out"
+fi
+
+xdg-open "$out"

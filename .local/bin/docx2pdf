@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+set -euo pipefail
+
+# Converts a .docx to PDF with the Windows Microsoft Word install, from WSL.
+
+if [ $# -ne 2 ]; then
+    printf "usage: %s in.docx out.pdf\n" "$0" >&2
+    exit 2
+fi
+
+IN=$(wslpath -w "$(realpath "$1")")
+OUT=$(wslpath -w "$(realpath -m "$2")")
+export IN OUT
+export WSLENV="${WSLENV:+$WSLENV:}IN:OUT"
+
+# shellcheck disable=SC2016 # $ belongs to powershell
+powershell.exe -NoProfile -NonInteractive -Command '
+    $ErrorActionPreference = "Stop"
+    $w = New-Object -ComObject Word.Application
+    $d = $null
+    try {
+        $d = $w.Documents.Open($env:IN, $false, $true, $false)
+        $d.ExportAsFixedFormat($env:OUT, 17)
+    } finally {
+        if ($d) { $d.Close(0) }
+        $w.Quit()
+    }
+'

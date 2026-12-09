@@ -1,0 +1,9 @@
+#!/usr/bin/env sh
+set -euo pipefail
+
+if [ $# -ne 1 ]; then
+    printf "usage: %s file.txt\n" "$0" >&2
+    exit 2
+fi
+
+exec printf "%s\n" "${1%.*}"

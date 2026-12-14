@@ -7,8 +7,8 @@ SRC = $(PREFIX)/src
 CONFIG = $(XDG_CONFIG_HOME)
 SITES = $(SRC)/sites
 
-CYAN  := \033[36m
-RESET := \033[0m
+CYAN  := $(if $(MAKE_TERMOUT),$(shell printf '\033[36m'))
+RESET := $(if $(MAKE_TERMOUT),$(shell printf '\033[0m'))
 LOG := printf "$(CYAN)[DOTFILES] %s$(RESET)\n"
 
 COMPLETIONS_DIR=$(XDG_DATA_HOME)/bash-completion/completions

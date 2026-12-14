@@ -17,7 +17,9 @@ JAVA_HOME="/usr/lib/jvm/default"
 export PATH="$JAVA_HOME/bin:$PATH"
 
 # PHP with Composer
-[ -d "$HOME/.config/composer/vendor/bin" ] && export PATH="$HOME/.config/composer/vendor/bin:$PATH"
+export COMPOSER_HOME="$XDG_CONFIG_HOME/composer"
+export COMPOSER_CACHE_DIR="$XDG_CACHE_HOME/composer"
+[ -d "$COMPOSER_HOME/vendor/bin" ] && export PATH="$COMPOSER_HOME/vendor/bin:$PATH"
 
 # PHP Symfony
 [ -d "$HOME/.config/symfony-cli/bin" ] && export PATH="$HOME/.config/symfony-cli/bin:$PATH"

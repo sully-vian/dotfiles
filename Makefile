@@ -77,6 +77,8 @@ phpantom_lsp: ## Download the latest PHPantom Language Server
 	gh release download --repo PHPantom-dev/phpantom_lsp --pattern "*x86_64-*-linux-gnu.tar.gz" --output /tmp/phpantom_lsp.tar.gz --clobber
 	tar -xvf /tmp/phpantom_lsp.tar.gz -C $(XDG_BIN_HOME)
 	@$(LOG) "Updated to $$( $(XDG_BIN_HOME)/phpantom_lsp --version )"
+	@$(LOG) "Installing PhpStorm stubs"
+	composer global require jetbrains/phpstorm-stubs
 
 fonts: ## Download the latest Fira Code Nerd Font and rebuild font cache
 	@$(LOG) "Downloading $(FONT_NAME) archive"

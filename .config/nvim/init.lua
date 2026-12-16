@@ -129,6 +129,17 @@ local function hover()
     })
 end
 
+vim.lsp.inlay_hint.enable()
+local function toggle_inlay_hints()
+    vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
+    if vim.lsp.inlay_hint.is_enabled() then
+        vim.notify("Inlay hints on")
+    else
+        vim.notify("Inlay hints off")
+    end
+end
+
+
 -- search
 ---@type { items: vim.quickfix.entry[], active: boolean, idx: number, word_len:integer }
 local refs = { items = {}, active = false, idx = 0, word_len = 0 }
@@ -240,13 +251,14 @@ vim.keymap.set('n', "<leader>d", vim.lsp.buf.definition, { desc = "Go to definit
 vim.keymap.set('n', "<leader>D", vim.lsp.buf.type_definition, { desc = "Go to type definition" })
 vim.keymap.set('n', "<leader>R", vim.lsp.buf.references, { desc = "References" })
 vim.keymap.set('n', "<leader>c", code_action, { desc = "Code actions" })
+vim.keymap.set('n', "<leader>i", toggle_inlay_hints, { desc = "Toggle inlay hints" })
+
 -- Misc
 vim.keymap.set('n', "<leader>e", exec_file, { desc = "Execute file" })
 vim.keymap.set('n', "<leader>l", lazygit, { desc = "Open LazyGit" })
 vim.keymap.set('n', "<leader>b", require("git_blame").blame, { desc = "Git blame current line" })
 
 -- Plugins
-vim.keymap.set('n', "<leader>i", vim.show_pos, { desc = "Inspect with treesitter" })
 vim.keymap.set('n', "<leader>I", vim.treesitter.inspect_tree, { desc = "Inspect with treesitter" })
 vim.keymap.set('n', "<leader>p", "<Cmd>:Pick files<CR>", { desc = "Pick file" })
 vim.keymap.set('n', "<leader>P", "<Cmd>:Pick grep_live<CR>", { desc = "Pick string" })
@@ -342,7 +354,6 @@ require("mini.pick").setup({
 
 if not vim.g.vscode then
     JS_BIN = vim.fn.expand("$DOTFILES/node_modules/.bin/")
-    vim.lsp.inlay_hint.enable(true)
     require("lsp")
 end
 
